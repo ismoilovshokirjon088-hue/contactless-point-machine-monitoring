@@ -55,9 +55,12 @@ excl_mask = np.abs(A - B) >= EXCLUDE_DEG
 
 kappa_abs_masked = np.ma.masked_where(excl_mask, kappa_abs)
 wsweep_masked = np.ma.masked_where(excl_mask, wsweep)
-# clip for display range similar to original (kappa colorbar to ~2.5, sweep to ~300mm)
-kappa_disp = np.clip(kappa_abs_masked, 0, 2.6)
-wsweep_disp = np.clip(wsweep_masked, 0, 300)
+# clip for display range matching the original figure's colorbar extent exactly
+# (kappa colorbar 0-2.5 with a "max" extend triangle, sweep 0-300 mm likewise)
+KAPPA_VMAX = 2.5
+WSWEEP_VMAX = 300.0
+kappa_disp = np.clip(kappa_abs_masked, 0, KAPPA_VMAX)
+wsweep_disp = np.clip(wsweep_masked, 0, WSWEEP_VMAX)
 
 GRAY = "#E7EAE8"  # sampled from the manuscript's own shaded-region fill
 
@@ -68,21 +71,23 @@ cmap0.set_bad(GRAY)
 cmap1 = matplotlib.colormaps["cividis"].copy()
 cmap1.set_bad(GRAY)
 
-im0 = axes[0].pcolormesh(A, B, kappa_disp, shading="auto", cmap=cmap0, vmin=0, vmax=2.6)
+im0 = axes[0].pcolormesh(A, B, kappa_disp, shading="auto", cmap=cmap0, vmin=0, vmax=KAPPA_VMAX)
 axes[0].set_title("(a)", loc="left", fontweight="bold", fontsize=13)
 axes[0].set_xlabel(r"Normal angle $\alpha$ (°)")
 axes[0].set_ylabel(r"Optical-axis angle $\beta$ (°)")
-cb0 = fig.colorbar(im0, ax=axes[0])
+cb0 = fig.colorbar(im0, ax=axes[0], extend="max")
 cb0.set_label(r"$|\partial d/\partial x|$")
+cb0.set_ticks([0.0, 0.5, 1.0, 1.5, 2.0, 2.5])
 # contour lines matching original style
 cs0 = axes[0].contour(A, B, kappa_abs_masked, levels=[0.5, 1.0, 1.5], colors="white", linewidths=0.9, alpha=0.85)
 
-im1 = axes[1].pcolormesh(A, B, wsweep_disp, shading="auto", cmap=cmap1, vmin=0, vmax=300)
+im1 = axes[1].pcolormesh(A, B, wsweep_disp, shading="auto", cmap=cmap1, vmin=0, vmax=WSWEEP_VMAX)
 axes[1].set_title("(b)", loc="left", fontweight="bold", fontsize=13)
 axes[1].set_xlabel(r"Normal angle $\alpha$ (°)")
 axes[1].set_ylabel(r"Optical-axis angle $\beta$ (°)")
-cb1 = fig.colorbar(im1, ax=axes[1])
+cb1 = fig.colorbar(im1, ax=axes[1], extend="max")
 cb1.set_label(r"$W_{\mathrm{sweep}}$ (mm)")
+cb1.set_ticks([0, 75, 150, 225, 300])
 cs1 = axes[1].contour(A, B, wsweep_masked, levels=[25, 75, 150, 225], colors="white", linewidths=0.9, alpha=0.85)
 
 # mark the two illustrative points mentioned in the text: (0,0) and (30,60)
